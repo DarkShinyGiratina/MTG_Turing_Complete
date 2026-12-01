@@ -71,7 +71,7 @@ def step (M : Machine Alphabet States) (c : Config Alphabet States) :
 
 /-- The step relation, for use with `Relation.ReflTransGen`.
     Tells us that stepping M with config c gives us config c'
- -/
+-/
 def Step (M : Machine Alphabet States) (c c' : Config Alphabet States) : Prop :=
   M.step c = some c'
 
