@@ -6,8 +6,6 @@ import Mathlib.Logic.Relation
 Directions, the two states, the 18-symbol alphabet (blank = Cephalid), the
 transition function (`none` = halt), configurations, `step`, and `Halts`.
 
-Sanity-test on a tiny 2-symbol machine before transcribing Rogozhin's (2,18) table.
-
 Layout of this file:
 1. Generic machines: `Dir`, `Machine`, `Config`, `step`, `Halts`.
 2. A toy 2-symbol machine with sanity checks.
@@ -68,10 +66,8 @@ def step (M : Machine Alphabet States) (c : Config Alphabet States) :
       right := List.tail c.right
     }
 
-
-/-- The step relation, for use with `Relation.ReflTransGen`.
-    Tells us that stepping M with config c gives us config c'
--/
+/-- The step relation, for use with `Relation.ReflTransGen`:
+stepping `M` from `c` gives `c'`. -/
 def Step (M : Machine Alphabet States) (c c' : Config Alphabet States) : Prop :=
   M.step c = some c'
 
@@ -111,8 +107,6 @@ def c0 : Config Sym State := ⟨.q0, [], .one, []⟩
 def c1 : Config Sym State := ⟨.q0, [], .blank, [.blank]⟩      -- blank pulled in on the left
 def c2 : Config Sym State := ⟨.q1, [.one], .blank, []⟩        -- state change, moved R
 def c3 : Config Sym State := ⟨.q1, [], .one, [.blank]⟩        -- reads the 1 written at c1 → c2
-
-#eval machine.step c0  -- some c1
 
 example : machine.step c0 = some c1 := rfl
 example : machine.step c1 = some c2 := rfl
