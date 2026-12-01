@@ -90,11 +90,11 @@ Predicate for whether a board `b` properly encodes the given configuration `c`.
 
 We have three possible states for the board:
 1. typical state, green side matching left-hand side of machine + left end marker, head,
-and vice-versa for white and right-hand side of machine.
+and vice-versa for white and right-hand side of machine. The head color is existentially
+quantified because it doesn't matter which it is, we just need to use it.
 2. the state when at the left end of the tape: left side is empty, left end marker
 is at the head, the right-hand side is normal.
-3. the state when at the right end: vice-versa of 2
- -/
+3. the state when at the right end: vice-versa of 2. -/
 def Encodes (b : Board) (c : Config Sym State) : Prop :=
   (∃ col, b = side .Green 3 c.left ++ leftEnd c.left.length ::
       ⟨creature c.head, col, 2⟩ :: side .White 3 c.right ++ [rightEnd c.right.length]) ∨
