@@ -1,0 +1,7 @@
+import MTGTuringComplete.Machine
+import MTGTuringComplete.Board
+import MTGTuringComplete.Cards
+import MTGTuringComplete.MacroSteps
+import MTGTuringComplete.CoreLemmas
+import MTGTuringComplete.Forward
+import MTGTuringComplete.Main
