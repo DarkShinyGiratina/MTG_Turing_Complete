@@ -9,6 +9,7 @@ autoImplicit = false # catch typo'd variable names instead of silently binding t
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false # no Mathlib copyright headers needed
+weak.linter.flexible = false # allow plain `simp` followed by more tactics (Mathlib version is pinned)
 maxSynthPendingDepth = 3
 
 [[require]]

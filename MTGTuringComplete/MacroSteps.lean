@@ -73,12 +73,12 @@ def fired (q : State) (t : Token) : Option Card :=
 
 /-- When a creature representing symbol `s` dies in state `q`,
 the card that runs is exactly the card that maps to reading `s` in state `q`. -/
-theorem fired_tape (q : State) (s : Sym) (col : Color) (n : ℤ) :
+@[simp] theorem fired_tape (q : State) (s : Sym) (col : Color) (n : ℤ) :
     fired q ⟨creature s, col, n⟩ = some (card q s) := by
   cases q <;> cases s <;> rfl
 
 /-- Replacement of end-tape markers when they die -/
-def new_marker (t : Token) : Option Token :=
+@[simp] def new_marker (t : Token) : Option Token :=
   match t.creature with
   | .Lhurgoyf => some (leftEnd 3)
   | .Rat => some (rightEnd 3)
