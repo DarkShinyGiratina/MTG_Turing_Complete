@@ -27,9 +27,9 @@ untapped means a Rotlung Reanimator.
 The halting card fits the same shape: it creates an untapped blue Assassin. -/
 structure Card where
   trigger : Creature
-  creates : Creature
-  color : Color
-  tapped : Bool
+  creates_type : Creature
+  creates_color : Color
+  creates_tapped : Bool
   deriving DecidableEq, Repr
 
 /-! ## 2. Cards derived from the transition table -/
@@ -43,7 +43,7 @@ def dirColor : Dir → Color
 
 /-- The card the construction uses for reading `s` in state `q`.
 - `table q s = some (w, d, q')`: creates a `creature w` of color `dirColor d`,
-  tapped iff `q' ≠ q`.
+  entering tapped iff `q' ≠ q`.
 - `table q s = none`: creates an untapped blue Assassin.
 -/
 def card (q : State) (s : Sym) : Card :=
