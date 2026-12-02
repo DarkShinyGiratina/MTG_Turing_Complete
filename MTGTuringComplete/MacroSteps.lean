@@ -80,8 +80,8 @@ theorem fired_tape (q : State) (s : Sym) (col : Color) (n : ℤ) :
 /-- Replacement of end-tape markers when they die -/
 def new_marker (t : Token) : Option Token :=
   match t.creature with
-  | .Lhurgoyf => some ⟨.Lhurgoyf, t.color, 3⟩
-  | .Rat => some ⟨.Rat, t.color, 3⟩
+  | .Lhurgoyf => some (leftEnd 3)
+  | .Rat => some (rightEnd 3)
   | _ => none
 
 /-- T1. Infest kills every token at toughness ≤ 2.
@@ -95,19 +95,23 @@ def read (q : State) (b : Board) : Option (Card × Board) := do
   -- the card that ran when this token died
   let c ← fired q t
   -- add the card created by `c` to the remaining board state, and add a new marker if needed
-  some (c,  ⟨c.creates_type, c.creates_color, 2⟩ ::ₘ (b.filter (·.toughness > 2)) + (new_marker t).toList)
+  some (c, c.token ::ₘ (b.filter (·.toughness > 2)) + (new_marker t).toList)
 
 /-! ## 3. Moving the tape -/
+
+/-- Add `k` to a token's toughness. -/
+def Token.shift (k : ℤ) (t : Token) : Token := ⟨t.creature, t.color, t.toughness + k⟩
+
+/-- What Cleansing Beam does to one token: +2 if it has color `col`. -/
+def Token.beam (col : Color) (t : Token) : Token := if t.color == col then t.shift 2 else t
 
 /-- T2. Cleansing Beam targets the newly created token and deals 2 damage to it and every
 other creature sharing its color; Vigor turns that damage into two +1/+1 counters.
 The end effect of this is that every creature with the color `col` gets +2 toughness -/
-def beam (col : Color) (b : Board) : Board :=
-  b.map (fun t => if t.color == col then ⟨t.creature, t.color, t.toughness + 2⟩ else t)
+def beam (col : Color) (b : Board) : Board := b.map (Token.beam col)
 
 /-- Soul Snuffers: a −1/−1 counter on every token. -/
-def snuff (b : Board) : Board :=
-  b.map (fun t => ⟨t.creature, t.color, t.toughness - 1⟩)
+def snuff (b : Board) : Board := b.map (Token.shift (-1))
 
 /- Combined: We give −1/−1 to everything with the opposite color of `col`,
 and +1/+1 to everything with the same color as `col`. Thus, we move in the opposite

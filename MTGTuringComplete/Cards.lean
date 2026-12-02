@@ -32,6 +32,9 @@ structure Card where
   creates_tapped : Bool
   deriving DecidableEq, Repr
 
+/-- The token a card creates: a 2/2 of its creature type and color. -/
+def Card.token (c : Card) : Token := ⟨c.creates_type, c.creates_color, 2⟩
+
 /-! ## 2. Cards derived from the transition table -/
 
 /-- The color of the created token encodes the head movement:
