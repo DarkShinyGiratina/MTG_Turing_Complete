@@ -10,11 +10,6 @@ Layout of this file:
 1. Facts about one side of the tape, including the index-shift lemma.
 2. Facts about encoded boards: everything is at toughness ≥ 2, and there is no Assassin.
 3. `read` on each of the three shapes of `Encodes`.
-
-Strategy: state things about `List`s, where `side` lives, and move multiset goals to
-list goals with `Multiset.map_coe`, `Multiset.filter_coe` and `Multiset.coe_add`.
-`beam` and `snuff` are maps of `Token.beam` and `Token.shift`, so after unfolding them
-the side lemmas below apply directly.
 -/
 
 namespace MTG
