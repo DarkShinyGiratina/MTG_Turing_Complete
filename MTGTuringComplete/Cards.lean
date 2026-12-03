@@ -61,11 +61,11 @@ def allSyms : List Sym :=
    .b, .bR, .bL, .b1R, .b1L, .b2, .b3,
    .c, .cR, .cL, .c1R, .c1L, .c2]
 
-/-- make sure allSyms is actually every Sym that could be created -/
+/-- `allSyms` lists every symbol, so the cross-check below covers the whole table. -/
 theorem mem_allSyms (s : Sym) : s ∈ allSyms := by
   cases s <;> decide
 
-/-! ## 3. Table II, transcribed from the card text-/
+/-! ## 3. Table II, transcribed from the card text -/
 
 /-- The card text of Table II for the Reanimators/Necromancers phased in during `q`. -/
 def tableII : State → List Card
@@ -114,7 +114,7 @@ theorem tableII_eq (q : State) : tableII q = allSyms.map (card q) := by
   cases q <;> decide
 
 /-- The only halting entry is q1 reading c1L (Rhino), so the Assassin is created
-only when the machine halts. Needed in Step 7. -/
+only when the machine halts. Used by the halt lemma: the machine never halts on a blank. -/
 theorem table_eq_none_iff (q : State) (s : Sym) :
     table q s = none ↔ q = .q1 ∧ s = .c1L := by
   cases q <;> cases s <;> decide

@@ -10,9 +10,9 @@ Layout of this file:
 3. Tape layout: `side`, and `Encodes`.
 4. Sanity checks on a small configuration.
 
-The board is represented as a `Multiset` of creature tokens. There is always one 2/2 creature
-representing the head, and then 3/3,4/4, etc. creatures that are
-green for "left of head" and white for "right of head."
+The board is a `Multiset` of creature tokens: one 2/2 token for the head, then 3/3, 4/4, …
+tokens that are green to the left of the head and white to the right, with an end marker
+one past the last cell on each side.
 -/
 
 namespace MTG
@@ -30,8 +30,8 @@ inductive Creature where
   deriving DecidableEq, Repr
 
 /-- Token colors. Green = left of the head, white = right of the head,
-blue = the Assassin, black = the 0/0 Cephalid (Step 8). -/
-inductive Color where | Green | White | Blue | Black
+blue = the Assassin. -/
+inductive Color where | Green | White | Blue
   deriving DecidableEq, Repr
 
 /-- Which creature type encodes each Rogozhin symbol. -/

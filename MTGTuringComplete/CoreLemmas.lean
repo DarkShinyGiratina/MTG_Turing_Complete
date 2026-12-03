@@ -3,22 +3,19 @@ import MTGTuringComplete.MacroSteps
 /-!
 # Core lemmas
 
-The toolkit the forward lemma is built from. Everything here is about arbitrary tapes,
-so most proofs are by induction on the list of cells rather than by computation.
+The toolkit the forward lemma is built from. Everything here is about arbitrary tapes, so
+facts about a side come from induction on its cells, or from `mem_side`, rather than from
+computation.
 
 Layout of this file:
 1. Facts about one side of the tape, including the index-shift lemma.
-2. Facts about encoded boards: everything is at toughness ≥ 2, and there is no Assassin.
+2. Encoded boards have no Assassin.
 3. `read` on each of the three shapes of `Encodes`.
 -/
 
 namespace MTG
 
 /-! ## 1. One side of the tape -/
-
-/-- `side` is built from the front. Already true by definition. -/
-theorem side_cons (col : Color) (n : ℤ) (s : Sym) (cells : List Sym) :
-    side col n (s :: cells) = ⟨creature s, col, n⟩ :: side col (n + 1) cells := rfl
 
 /-- Every token of `side col n cells` has color `col` and toughness at least `n`. -/
 theorem mem_side {col : Color} {n : ℤ} {cells : List Sym} {t : Token}
@@ -32,37 +29,33 @@ theorem mem_side {col : Color} {n : ℤ} {cells : List Sym} {t : Token}
     · have h2 := ih h
       exact ⟨h2.left, by omega⟩
 
-
-
 /-- **The index-shift lemma.** Shifting every token on one side by `k` is the same side
 starting at `n + k`. -/
 theorem side_shift (col : Color) (n k : ℤ) (cells : List Sym) :
     (side col n cells).map (Token.shift k) = side col (n + k) cells := by
-    induction cells generalizing n with
-    | nil => rfl
-    | cons s rest ih => simp [side, Token.shift, ih, Int.add_right_comm]
+  induction cells generalizing n with
+  | nil => rfl
+  | cons s rest ih => simp [side, Token.shift, ih, Int.add_right_comm]
 
 /-- Cleansing Beam on the side of its own color: every token +2. -/
 theorem side_beam_same (col : Color) (n : ℤ) (cells : List Sym) :
     (side col n cells).map (Token.beam col) = side col (n + 2) cells := by
-    induction cells generalizing n with
-    | nil => rfl
-    | cons s rest ih => simp [side, Token.beam, Token.shift, ih, Int.add_right_comm]
+  induction cells generalizing n with
+  | nil => rfl
+  | cons s rest ih => simp [side, Token.beam, Token.shift, ih, Int.add_right_comm]
 
 /-- Cleansing Beam on the other side: nothing changes. -/
 theorem side_beam_other {col col' : Color} (hc : col' ≠ col) (n : ℤ) (cells : List Sym) :
     (side col' n cells).map (Token.beam col) = side col' n cells := by
-    conv_rhs => rw [← List.map_id (side col' n cells)]
-    apply List.map_congr_left
-    intro t ht
-    simp [Token.beam, (mem_side ht).left, hc]
-
-
+  conv_rhs => rw [← List.map_id (side col' n cells)]
+  apply List.map_congr_left
+  intro t ht
+  simp [Token.beam, (mem_side ht).left, hc]
 
 /-- Infest kills nothing on a side that starts at 3 or more. -/
 @[simp] theorem side_filter_dead {col : Color} {n : ℤ} (hn : 3 ≤ n) (cells : List Sym) :
     (side col n cells).filter (·.toughness ≤ 2) = [] := by
-  rw[List.filter_eq_nil_iff]
+  rw [List.filter_eq_nil_iff]
   intro t ht
   have h := (mem_side ht).right
   simp
@@ -71,7 +64,7 @@ theorem side_beam_other {col col' : Color} (hc : col' ≠ col) (n : ℤ) (cells 
 /-- ...and every token on it survives. -/
 @[simp] theorem side_filter_alive {col : Color} {n : ℤ} (hn : 3 ≤ n) (cells : List Sym) :
     (side col n cells).filter (·.toughness > 2) = side col n cells := by
-  rw[List.filter_eq_self]
+  rw [List.filter_eq_self]
   intro t ht
   have h := (mem_side ht).right
   simp
@@ -84,7 +77,7 @@ theorem side_beam_other {col col' : Color} (hc : col' ≠ col) (n : ℤ) (cells 
     creature s ≠ .Assassin ∧ creature s ≠ .Lhurgoyf ∧ creature s ≠ .Rat := by
   cases s <;> decide
 
-/-- If a token is on some side of the board, it is reprensented by some creature type. -/
+/-- If a token is on some side of the board, it is represented by some symbol's creature type. -/
 theorem side_creature {col : Color} {n : ℤ} {cells : List Sym} {t : Token}
     (h : t ∈ side col n cells) : ∃ s, t.creature = creature s := by
   induction cells generalizing n with
@@ -104,28 +97,11 @@ theorem side_no_assassin {col : Color} {n : ℤ} {cells : List Sym} {t : Token}
 /-- **No early win.** An encoded board has no Assassin on it. -/
 theorem encodes_no_assassin {b : Board} {c : Config Sym State} (h : Encodes b c) :
     ∀ t ∈ b, t.creature ≠ .Assassin := by
-  rcases h with ⟨col, rfl⟩ | ⟨hl, hh, rfl⟩ | ⟨hr, hh, rfl⟩
+  rcases h with ⟨col, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩
     <;> simp [or_imp, forall_and, leftEnd, rightEnd]
     <;> and_intros
     <;> intro t ht
     <;> exact side_no_assassin ht
-
-/-- If a token is on a side starting at 2 or more, its toughness is at least 2. -/
-theorem side_two_le {col : Color} {n : ℤ} {cells : List Sym} {t : Token} (hn : 2 ≤ n)
-    (h : t ∈ side col n cells) : 2 ≤ t.toughness := by
-  have := (mem_side h).right
-  omega
-
-/-- Every token on an encoded board is at toughness 2 or more. -/
-theorem encodes_two_le {b : Board} {c : Config Sym State} (h : Encodes b c) :
-    ∀ t ∈ b, 2 ≤ t.toughness := by
-  rcases h with ⟨col, rfl⟩ | ⟨hl, hh, rfl⟩ | ⟨hr, hh, rfl⟩
-    <;> simp [or_imp, forall_and, leftEnd, rightEnd]
-    <;> and_intros
-    <;> first
-      | omega
-      | intro t ht
-        exact side_two_le (by omega) ht
 
 /-! ## 3. `read` on encoded boards
 
@@ -143,7 +119,6 @@ theorem read_shape1 (q : State) (L R : List Sym) (h : Sym) (col : Color) :
   have hL : 2 < 3 + (L.length : ℤ) := by omega
   have hR : 2 < 3 + (R.length : ℤ) := by omega
   simp [read, leftEnd, rightEnd, hL, hR]
-
 
 /-- Shape 2: the Lhurgoyf dies, fires the blank card, and comes back at 3. -/
 theorem read_shape2 (q : State) (R : List Sym) :

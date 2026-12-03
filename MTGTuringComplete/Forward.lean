@@ -46,17 +46,15 @@ theorem step_cases {c c' : Config Sym State} (hs : rogozhin.step c = some c') :
         c' = ⟨q', w :: c.left, c.right.headD blank, c.right.tail⟩) := by
   unfold rogozhin Machine.step at hs
   split at hs
-  · simp at hs
+  · simp at hs -- halting branch: `none = some c'`
+  · rename_i w q' heq
+    -- `simp only`: plain `simp` would also turn `headD` into `head?.getD`
+    simp only [Option.some.injEq] at hs
+    exact ⟨w, q', .inl ⟨heq, hs.symm⟩⟩
   · rename_i w q' heq
     simp only [Option.some.injEq] at hs
-    refine ⟨w, q', ?_⟩
-    left
-    exact ⟨heq, hs.symm⟩
-  · rename_i w q' heq
-    simp only [Option.some.injEq] at hs
-    refine ⟨w, q', ?_⟩
-    right
-    exact ⟨heq, hs.symm⟩
+    exact ⟨w, q', .inr ⟨heq, hs.symm⟩⟩
+
 /-- The tapped flag gives the right next state: flip exactly when `q' ≠ q`. -/
 @[simp] theorem next_state (q q' : State) : (if q' = q then q else q.flip) = q' := by
   cases q <;> cases q' <;> decide
