@@ -112,14 +112,12 @@ theorem run_back {g g' : GameState} {c : Config Sym State} (hn : ¬ rogozhin.Hal
 an Alice win. -/
 theorem halts_iff_wins {b : Board} {c : Config Sym State} (h : Encodes b c) :
     rogozhin.Halts c ↔ ∃ g, ReflTransGen GameStep ⟨c.state, b⟩ g ∧ AliceWins g := by
-  constructor
-  · -- follow the machine to its halting configuration, then one more cycle
-    rintro ⟨c', h_reach, h_none⟩
+  apply Iff.intro
+  · rintro ⟨c', h_reach, h_none⟩
     obtain ⟨g₁, h_reach₁, h_enc₁⟩ := run_forward h_reach (encodesGame_start h)
     obtain ⟨g₂, h_step₂, h_win⟩ := halt_game h_enc₁ h_none
     exact ⟨g₂, h_reach₁.tail h_step₂, h_win⟩
-  · -- if the machine never halted, the winning board would encode a configuration
-    rintro ⟨g, h_reach, t, ht, ha⟩
+  · rintro ⟨g, h_reach, t, ht, ha⟩
     by_contra hn
     obtain ⟨c', -, -, hb⟩ := run_back hn (encodesGame_start h) h_reach
     exact encodes_no_assassin hb t ht ha
