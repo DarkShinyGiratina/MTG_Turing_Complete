@@ -1,5 +1,7 @@
 # MTG_Turing_Complete
 
+[Repo link](https://github.com/DarkShinyGiratina/MTG_Turing_Complete)
+
 This project serves as a formalization (and thereby proof, given assumptions I mention later in this README) of the argument in [this paper](https://arxiv.org/pdf/1904.09828) that the trading card game Magic: the Gathering is Turing complete. The paper does this by setting up an encoding of a Turing machine within the game that halts if and only if Alice, one of the players, wins the game.
 
 ## Design Choices
