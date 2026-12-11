@@ -28,3 +28,7 @@ There are many supporting lemmas in every other file, but the main theorems that
 Next, we have `run_forward` and `run_back`, which generalize this idea to multiple steps using a reflexive transitive closure over the Turing machine (`run_forward`) and the game states (`run_back`). These theorems tell us that the game matches the machine, and the machine matches the game. 
 
 With that, we can prove our truly "main" theorem: starting from a board encoding some initial configuration `c`, Alice wins the game if and only if the Turing machine halts from that configuration. We also prove `runs_forever`, which is the counterpart to this theorem: if the machine *doesn't* halt, then the game never ends (more specifically, there always exists a "next state" for the game to progress to). 
+
+# AI Acknowledgement
+
+I came up with the core ideas of how to prove the theorem through back-and-forth conversation with AI. After finalizing my plan, I had AI write me skeleton Lean files containing the theorem statements, which I then went on to prove myself. I don't want to leave the AI contributions unacknowledged, so I'm writing this briefly for the sake of transparency.
